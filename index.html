@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOID SURVIVOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#e9edff;font-family:Arial,sans-serif}
+#game{max-width:850px;margin:auto;min-height:100vh;padding:20px}
+header{display:flex;justify-content:space-between;border-bottom:1px solid #343b55;padding:12px 0;color:#9da9d8;letter-spacing:2px}
+h1{font-size:clamp(30px,8vw,55px);color:#a9baff;text-shadow:0 0 22px #536dff;margin:25px 0 5px}
+.subtitle{color:#7885ae;letter-spacing:4px;font-size:12px}
+.panel{background:linear-gradient(145deg,#151c2c,#0d111d);border:1px solid #303b5b;border-radius:12px;padding:20px;margin-top:18px;box-shadow:0 10px 40px #0008}
+.scene{height:180px;border-radius:10px;background:radial-gradient(circle at 50% 60%,#46306d,#101426 55%,#080b12);display:flex;align-items:center;justify-content:center;font-size:70px;position:relative;overflow:hidden}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 90%,#ffffff0c 90%);background-size:100% 5px;pointer-events:none}
+button{width:100%;padding:15px;margin-top:10px;background:#1a2540;color:#eaf0ff;border:1px solid #536ba8;border-radius:7px;font-size:15px;cursor:pointer;transition:.2s}
+button:hover{background:#344c83;transform:translateY(-2px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:#344b91}
+.danger{border-color:#a34d69;color:#ffb3c5}
+.stats{display:flex;gap:10px;flex-wrap:wrap;color:#aab6df;font-size:13px}
+.stat{background:#101729;padding:10px;border-radius:6px;flex:1;min-width:90px}
+.bar{height:9px;background:#343044;border-radius:10px;overflow:hidden;margin-top:7px}
+.fill{height:100%;background:#5be0a2;transition:width .3s}
+.enemy{color:#ff9cae;text-align:center}
+.log{color:#aab5d7;line-height:1.7;min-height:65px}
+.small{font-size:12px;color:#7d89ad}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="game">
+<header><span>◈ VOID SYSTEM</span><span id="chapter">PROLOGUE</span></header>
+<h1>VOID SURVIVOR</h1>
+<div class="subtitle">YOUR STORY. YOUR CHOICES. YOUR SURVIVAL.</div>
+<div class="panel">
+ <div class="scene" id="scene">🌌</div>
+ <div class="stats" style="margin-top:15px">
+  <div class="stat">HP <b id="hp">100</b>/100<div class="bar"><div class="fill" id="hpbar" style="width:100%"></div></div></div>
+  <div class="stat">LEVEL <b id="level">1</b></div>
+  <div class="stat">EXP <b id="exp">0</b>/100</div>
+  <div class="stat">GOLD <b id="gold">0</b></div>
+ </div>
+</div>
+<div class="panel">
+ <div class="small" id="speaker">SYSTEM</div>
+ <h2 id="title">The Beginning</h2>
+ <div class="log" id="story">Initializing...</div>
+ <div id="choices"></div>
+</div>
+<div class="panel hidden" id="battle">
+ <div class="enemy">
+  <div style="font-size:55px" id="enemyart">👹</div>
+  <h2 id="enemyname">VOID BEAST</h2>
+  <div id="enemyhptext">100 / 100 HP</div>
+  <div class="bar"><div class="fill" id="enemybar" style="width:100%;background:#ff557a"></div></div>
+ </div>
+ <p class="small" id="turn">YOUR TURN</p>
+ <div id="actions"></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let p={hp:100,max:100,level:1,exp:0,gold:0,atk:15,def:3};
+let enemy=null,guard=false,boss=false,phase=0;
+function stats(){
+ $('hp').textContent=p.hp;$('level').textContent=p.level;
+ $('exp').textContent=p.exp;$('gold').textContent=p.gold;
+ $('hpbar').style.width=(p.hp/p.max*100)+'%';
+}
+function say(speaker,title,text,choices){
+ $('speaker').textContent=speaker;$('title').textContent=title;$('story').textContent=text;
+ $('choices').innerHTML='';
+ choices.forEach(c=>{let b=document.createElement('button');b.textContent=c[0];b.onclick=c[1];$('choices').append(b)});
+}
+function start(){
+ $('scene').textContent='🌃';$('chapter').textContent='CHAPTER 01';
+ say('DAY 01 — 11:47 PM','The Last Night',
+ 'Hujan turun membasahi kota. Kau sedang berjalan pulang apabila langit tiba-tiba terbelah. Satu suara asing bergema dalam kepala. "WARNING. DIMENSIONAL COLLAPSE DETECTED."',
+ [['Lari ke tempat selamat',()=>choice1()],['Cari punca suara',()=>choice2()]]);
+}
+function choice1(){
+ $('scene').textContent='⚡';
+ say('SYSTEM','Unexpected Encounter','Kau berlari ke lorong berdekatan. Namun sesuatu muncul dari dalam bayang-bayang. Makhluk itu menghalang jalan keluar.',[
+ ['Bersedia untuk berlawan',()=>fight(false)],
+ ['Cuba menyelinap melepasi makhluk itu',()=>{p.hp-=10;stats();say('SYSTEM','Serangan Mengejut','Kau berjaya melepasi makhluk itu, tetapi mengalami sedikit kecederaan.',[['Teruskan',()=>rift()]])}]
+ ]);
+}
+function choice2(){
+ $('scene').textContent='🌀';
+ say('SYSTEM','The Rift','Kau menghampiri rekahan di udara. Tiba-tiba satu tangan hitam menarik kau masuk. Dunia menjadi gelap.',[
+ ['Teruskan',()=>rift()]
+ ]);
+}
+function rift(){
+ $('scene').textContent='🌌';$('chapter').textContent='CHAPTER 02';
+ say('UNKNOWN','Welcome, Survivor','Kau terjaga di sebuah dunia asing. Langit berwarna ungu. Di hadapan kau, satu panel biru terapung.',[
+ ['Sentuh panel itu',()=>awakening()],
+ ['Periksa kawasan sekeliling',()=>{p.gold+=20;stats();awakening()}]
+ ]);
+}
+function awakening(){
+ say('VOID SYSTEM','Unique Skill Acquired','[SKILL UNLOCKED: PHANTOM STRIKE] Kau mendapat kuasa untuk menyerang musuh dengan tenaga Void.',[
+ ['Uji kuasa baharu',()=>fight(false)]
+ ]);
+}
+function fight(isBoss){
+ boss=isBoss;guard=false;
+ enemy=isBoss?{name:'THE ABYSSAL KING',hp:240,max:240,atk:20,art:'👑'}:{name:'VOID STALKER',hp:90,max:90,atk:12,art:'👹'};
+ $('battle').classList.remove('hidden');$('choices').innerHTML='';
+ $('scene').textContent=isBoss?'🔥':'🌑';
+ $('enemyname').textContent=enemy.name;$('enemyart').textContent=enemy.art;
+ $('turn').textContent='YOUR TURN';
+ $('actions').innerHTML='';
+ [['⚔️ Basic Attack',()=>attack(1)],['💥 Phantom Strike',()=>attack(2)],['🛡️ Guard',()=>defend()],['✨ Recover',()=>heal()]].forEach(a=>{
+ let b=document.createElement('button');b.textContent=a[0];b.onclick=a[1];$('actions').append(b);
+ });
+ updateEnemy();
+}
+function updateEnemy(){
+ $('enemyhptext').textContent=enemy.hp+' / '+enemy.max+' HP';
+ $('enemybar').style.width=Math.max(0,enemy.hp/enemy.max*100)+'%';
+}
+function attack(mult){
+ let damage=Math.floor((p.atk+(p.level*2))*mult);
+ enemy.hp-=damage;
+ $('turn').textContent='You dealt '+damage+' damage!';
+ updateEnemy();
+ if(enemy.hp<=0){win();return}
+ setTimeout(enemyTurn,500);
+}
+function defend(){
+ guard=true;$('turn').textContent='You prepare to block the next attack.';
+ setTimeout(enemyTurn,500);
+}
+function heal(){
+ if(p.hp>=p.max){$('turn').textContent='HP is already full!';return}
+ p.hp=Math.min(p.max,p.hp+25);stats();$('turn').textContent='You recovered 25 HP.';
+ setTimeout(enemyTurn,500);
+}
+function enemyTurn(){
+ if(!enemy)return;
+ let damage=Math.max(1,enemy.atk-p.def-(guard?15:0));
+ guard=false;p.hp=Math.max(0,p.hp-damage);stats();
+ $('turn').textContent=enemy.name+' attacks! You lose '+damage+' HP.';
+ if(p.hp<=0){
+  enemy=null;$('battle').classList.add('hidden');
+  say('SYSTEM','DEFEAT','Kau telah tewas. Sistem menyelamatkan progress terakhir kau.',[['Try Again',()=>{p.hp=p.max;stats();start()}]]);
+  return;
+ }
+}
+function win(){
+ let wasBoss=boss;enemy=null;$('battle').classList.add('hidden');
+ p.exp+=wasBoss?150:60;p.gold+=wasBoss?150:40;
+ if(p.exp>=100){p.exp-=100;p.level++;p.max+=20;p.hp=p.max;p.atk+=5}
+ stats();
+ if(wasBoss){
+ $('chapter').textContent='ENDING';
+ say('VOID SYSTEM','THE END?','Raja Abyss tumbang. Namun di sebalik takhtanya, kau menemui satu pintu yang mempunyai nama seseorang yang kau kenali.',[
+ ['Buka pintu...',()=>say('UNKNOWN','TO BE CONTINUED','Satu pengembaraan baharu bakal bermula. Terima kasih kerana bermain VOID SURVIVOR.',[['Main Semula',()=>location.reload()]])]
+ ]);
+ }else{
+ say('VOID SYSTEM','Victory!','Musuh telah ditewaskan. Kau memperoleh EXP dan Gold. Tetapi satu aura yang jauh lebih kuat sedang menghampiri...',[
+ ['Teruskan perjalanan',()=>next()]
+ ]);
+ }
+}
+function next(){
+ $('chapter').textContent='CHAPTER 03';
+ say('SYSTEM','A New Threat','Tanah mula bergegar. Satu bayang gergasi muncul di hujung dataran. [WARNING: BOSS DETECTED]',[
+ ['Berdiri dan lawan!',()=>fight(true)],
+ ['Periksa status dahulu',()=>{say('STATUS','Player Information','LEVEL '+p.level+' | ATK '+p.atk+' | HP '+p.hp+'/'+p.max,[
+ ['Hadapi Boss',()=>fight(true)]
+ ])}]
+ ]);
+}
+stats();start();
+</script>
+</body>
+</html>
